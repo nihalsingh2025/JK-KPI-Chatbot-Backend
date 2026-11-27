@@ -39,7 +39,7 @@ def _select_table(sql: str) -> str:
 
 
     today_ist = datetime.now(IST).date()
-    window_start = today_ist - timedelta(days=0)
+    window_start = today_ist - timedelta(days=1)
 
     if len(dates_found) == 1:
         parsed_date = datetime.strptime(dates_found[0], "%Y-%m-%d").date()
