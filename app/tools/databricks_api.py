@@ -23,12 +23,28 @@ def _select_table(sql: str) -> str:
 
     IST = ZoneInfo("Asia/Kolkata")
     _DATE_PATTERN = re.compile(r"Date\s*'(\d{4}-\d{2}-\d{2})'", re.IGNORECASE)
-    _GRANULARITY_DAY_PATTERN = re.compile(
-        r"lower\(granularity\)\s*=\s*(lower\('day'\)|'day')",
-        re.IGNORECASE,
+    _GRANULARITY_PATTERN = re.compile(
+        r"""
+        lower\s*\(\s*granularity\s*\)\s*
+        (?:
+            =
+            \s*
+            (?:lower\s*\(\s*)?
+            ['"](?:day|shift\s+[abc])['"]
+            \s*\)?
+            |
+            in\s*
+            \(
+                \s*['"](?:day|shift\s+[abc])['"]
+                (?:\s*,\s*['"](?:day|shift\s+[abc])['"])*
+                \s*
+            \)
+        )
+        """,
+        re.IGNORECASE | re.VERBOSE,
     )
 
-    if not _GRANULARITY_DAY_PATTERN.search(sql):
+    if not _GRANULARITY_PATTERN.search(sql):
         logger.info("databricks_api: not day granularity, using default table")
         return sql
 
